@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DGF Reciclagem - Caixa Mobile</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#222;padding-bottom:88px}
+  .header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,#2E7D32 0%,#1B5E20 100%);color:#fff;padding:18px 14px;text-align:center}
+  .header h1{margin:0;font-size:24px}.header p{margin:6px 0 0;font-size:14px;opacity:.95}
+  .nav-top{display:flex;gap:6px;overflow:auto;position:sticky;top:72px;z-index:9;background:#fff;padding:8px;border-bottom:1px solid #ddd}
+  .nav-btn,.nav-bottom-btn{background:#f3f3f3;color:#555;border:0;border-radius:10px;padding:12px 10px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+  .nav-btn{flex:1 0 auto;min-width:92px}
+  .nav-btn.active,.nav-bottom-btn.active{background:#E8F5E9;color:#1B5E20;outline:2px solid #2E7D32}
+  .screen{display:none;padding:16px}.screen.show{display:block}
+  .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .card h2{margin:0 0 14px;color:#2E7D32;font-size:18px}
+  .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .summary-card{background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08);border:2px solid transparent}
+  .summary-card h3{margin:0 0 8px;color:#666;font-size:11px;text-transform:uppercase}.summary-card .value{font-size:20px;font-weight:700}
+  .blue{background:#E3F2FD;border-color:#1976D2}.green{background:#E8F5E9;border-color:#4CAF50}.orange{background:#FFF3E0;border-color:#FF9800}.red{background:#FFEBEE;border-color:#F44336}
+  label{display:block;margin:0 0 6px;font-size:14px;font-weight:700;color:#555}
+  input,select{width:100%;padding:12px;font-size:16px;border-radius:10px;border:2px solid #ddd;margin-bottom:14px;background:#fff}
+  input[readonly]{background:#f2f2f2}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button.action,.btn-link{width:100%;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:700;margin-bottom:10px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center;color:#fff;background:#2E7D32}
+  .btn-secondary{background:#1976D2}.btn-danger{background:#C62828}.btn-gray{background:#666}
+  .item{background:#f9f9f9;border-left:4px solid #2E7D32;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .item h4{margin:0 0 4px;color:#2E7D32}.item p{margin:2px 0;color:#666;font-size:13px}.preco{font-size:18px;font-weight:700;color:#2E7D32;text-align:right}.detalhe{font-size:12px;color:#999;text-align:right}
+  .total-box{background:#E8F5E9;border:2px solid #4CAF50;border-radius:12px;padding:18px;text-align:center;font-size:18px}.total-box strong{font-size:26px;color:#1B5E20}
+  .section-box{padding:14px;border-radius:12px;margin-bottom:14px;border:2px solid transparent}.section-title{font-weight:700;margin-bottom:10px}
+  .section-blue{background:#E3F2FD;border-color:#1976D2}.section-green{background:#E8F5E9;border-color:#388E3C}.section-orange{background:#FFF3E0;border-color:#F57C00}.section-purple{background:#F3E5F5;border-color:#7B1FA2}.section-teal{background:#E0F2F1;border-color:#00796B}
+  .alert{padding:14px;border-radius:10px;text-align:center;font-weight:700;margin-top:10px}.ok{background:#C8E6C9;color:#1B5E20;border:2px solid #4CAF50}.warn{background:#FFE0B2;color:#E65100;border:2px solid #FF9800}.error{background:#FFCDD2;color:#B71C1C;border:2px solid #F44336}
+  table{width:100%;border-collapse:collapse;font-size:14px}th{background:#2E7D32;color:#fff;padding:10px;text-align:left}td{padding:10px;border-bottom:1px solid #ddd;background:#fff}
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid #ddd;display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  .nav-bottom-btn{flex:1;background:transparent;color:#888;padding:6px 4px;border-radius:0}.nav-bottom-btn span{display:block;font-size:22px;margin-bottom:2px}
+  .muted{text-align:center;color:#999;padding:20px 8px}
+</style>
+</head>
+<body>
+<div class="header"><h1>♻️ DGF Reciclagem</h1><p>Sistema de Controle de Caixa</p></div>
+<div class="nav-top">
+  <a href="#" class="nav-btn active" data-tabbtn="dashboard" onclick="return openTab('dashboard')">📊 Dashboard</a>
+  <a href="#" class="nav-btn" data-tabbtn="materiais" onclick="return openTab('materiais')">♻️ Materiais</a>
+  <a href="#" class="nav-btn" data-tabbtn="caixa" onclick="return openTab('caixa')">💰 Caixa</a>
+  <a href="#" class="nav-btn" data-tabbtn="relatorio" onclick="return openTab('relatorio')">📈 Relatório</a>
+</div>
+
+<div id="screen-dashboard" class="screen show">
+  <div class="summary-grid">
+    <div class="summary-card blue"><h3>Total Dias</h3><div class="value" id="dash-total-dias">0</div></div>
+    <div class="summary-card green"><h3>Dias OK</h3><div class="value" id="dash-dias-ok">0</div></div>
+    <div class="summary-card orange"><h3>Compras Hoje</h3><div class="value" id="dash-compras-hoje">R$ 0,00</div></div>
+    <div class="summary-card red"><h3>Divergência</h3><div class="value" id="dash-divergencia">R$ 0,00</div></div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ Lançamento Rápido</h2>
+    <label>Material:</label>
+    <select id="r-material">
+      <option value="">Selecione...</option><option>Metal</option><option>Lata</option><option>Ferro</option><option>Papelão</option><option>Plástico</option><option>PEAD</option><option>PET</option><option>PET branca</option><option>Inox</option><option>Bloco</option><option>Chapa</option><option>Perfil</option><option>Outro</option>
+    </select>
+    <input type="text" id="r-outro" placeholder="Digite se selecionou Outro">
+    <div class="grid2">
+      <div><label>Peso (kg):</label><input type="number" id="r-peso" step="0.01"></div>
+      <div><label>Valor (R$):</label><input type="number" id="r-valor" step="0.01"></div>
+    </div>
+    <button class="action" type="button" onclick="addRapido()">➕ Adicionar</button>
+  </div>
+
+  <div class="card">
+    <h2>📋 Compras de Hoje</h2>
+    <div id="lista-hoje"><p class="muted">Nenhuma compra hoje</p></div>
+    <div class="total-box">Total: <strong id="total-hoje">R$ 0,00</strong></div>
+  </div>
+</div>
+
+<div id="screen-materiais" class="screen">
+  <div class="card">
+    <h2>♻️ Novo Lançamento</h2>
+    <label>Data:</label><input type="date" id="m-data">
+    <label>Material:</label>
+    <select id="m-material">
+      <option value="">Selecione...</option><option>Metal</option><option>Lata</option><option>Ferro</option><option>Papelão</option><option>Aparas</option><option>Plástico</option><option>PEAD</option><option>PET branca</option><option>PET mista</option><option>PET azul</option><option>PET</option><option>Inox</option><option>Bloco</option><option>Chapa</option><option>Perfil</option><option>Perfil misto</option><option>C.misto</option><option>Placa</option><option>Fio misto</option><option>Panela</option><option>Outro</option>
+    </select>
+    <input type="text" id="m-outro" placeholder="Nome do material">
+    <label>Fornecedor:</label><input type="text" id="m-forn" placeholder="Nome do fornecedor">
+    <div class="grid2">
+      <div><label>Peso (kg):</label><input type="number" id="m-peso" step="0.01"></div>
+      <div><label>Valor (R$):</label><input type="number" id="m-valor" step="0.01"></div>
+    </div>
+    <label>Pagamento:</label>
+    <select id="m-pag"><option>Dinheiro</option><option>PIX</option><option>Transferência</option></select>
+    <button class="action" type="button" onclick="addCompleto()">💾 Salvar</button>
+    <a href="#" class="btn-link btn-gray" onclick="return openTab('dashboard')">⬅️ Voltar ao Início</a>
+  </div>
+</div>
+
+<div id="screen-caixa" class="screen">
+  <div class="card">
+    <h2>💰 Fechamento de Caixa</h2>
+    <label>Data:</label><input type="date" id="c-data">
+    <div class="section-box section-blue"><div class="section-title">💵 Caixa Inicial</div><div class="grid2"><input type="number" id="c-i-din" placeholder="Dinheiro" step="0.01" oninput="calc()"><input type="number" id="c-i-moe" placeholder="Moedas" step="0.01" oninput="calc()"></div><div style="text-align:right;margin-top:10px;font-weight:700;color:#1565C0">Total: <span id="t-i">R$ 0,00</span></div></div>
+    <div class="section-box section-green"><div class="section-title">📥 Entradas</div><div class="grid2"><input type="number" id="c-e-ven" placeholder="Vendas" step="0.01" oninput="calc()"><input type="number" id="c-e-out" placeholder="Outros" step="0.01" oninput="calc()"></div></div>
+    <div class="section-box section-orange"><div class="section-title">📤 Saídas</div><div class="grid2"><input type="number" id="c-s-chi" placeholder="Chico" step="0.01" oninput="calc()"><input type="number" id="c-s-and" placeholder="Andreia" step="0.01" oninput="calc()"><input type="number" id="c-s-dio" placeholder="Diogo" step="0.01" oninput="calc()"><input type="number" id="c-s-out" placeholder="Outras" step="0.01" oninput="calc()"></div></div>
+    <div class="section-box section-purple"><div class="section-title">♻️ Compras</div><input type="number" id="c-comp" placeholder="Total compras" step="0.01" readonly><input type="number" id="c-comp-pix" placeholder="Compras PIX" step="0.01" oninput="calc()"></div>
+    <div class="section-box section-teal"><div class="section-title">🔒 Caixa Final</div><div class="grid2"><input type="number" id="c-f-din" placeholder="Dinheiro" step="0.01" oninput="calc()"><input type="number" id="c-f-moe" placeholder="Moedas" step="0.01" oninput="calc()"></div><div style="text-align:right;margin-top:10px;font-weight:700;color:#00695C">Total: <span id="t-f">R$ 0,00</span></div></div>
+    <div style="background:#f5f5f5;padding:20px;border-radius:10px;margin:15px 0"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span>Esperado:</span><strong id="c-esp">R$ 0,00</strong></div><div style="display:flex;justify-content:space-between;font-size:18px;margin-bottom:10px"><span>Divergência:</span><strong id="c-div" style="color:#2E7D32">R$ 0,00</strong></div><div id="c-status" class="alert ok">✅ Caixa OK</div></div>
+    <button class="action" type="button" onclick="salvarCx()">💾 Salvar Fechamento</button>
+    <a href="#" class="btn-link btn-gray" onclick="return openTab('dashboard')">⬅️ Voltar ao Início</a>
+  </div>
+</div>
+
+<div id="screen-relatorio" class="screen">
+  <div class="card">
+    <h2>📊 Resumo por Material</h2>
+    <table><thead><tr><th>Material</th><th>Qtd</th><th>Peso</th><th>Valor</th></tr></thead><tbody id="t-res"></tbody></table>
+  </div>
+  <div class="card"><h2>📈 Histórico</h2><div id="h-cx"></div></div>
+  <div class="card"><h2>💾 Backup</h2><button class="action btn-secondary" type="button" onclick="exportar()">📥 Exportar</button><button class="action btn-secondary" type="button" onclick="whatsapp()">📱 WhatsApp</button><button class="action btn-danger" type="button" onclick="limpar()">🗑️ Limpar</button><a href="#" class="btn-link btn-gray" onclick="return openTab('dashboard')">⬅️ Voltar ao Início</a></div>
+</div>
+
+<div class="bottom-nav">
+  <a href="#" class="nav-bottom-btn active" data-tabbtn="dashboard" onclick="return openTab('dashboard')"><span>📊</span>Início</a>
+  <a href="#" class="nav-bottom-btn" data-tabbtn="materiais" onclick="return openTab('materiais')"><span>♻️</span>Materiais</a>
+  <a href="#" class="nav-bottom-btn" data-tabbtn="caixa" onclick="return openTab('caixa')"><span>💰</span>Caixa</a>
+  <a href="#" class="nav-bottom-btn" data-tabbtn="relatorio" onclick="return openTab('relatorio')"><span>📈</span>Relatório</a>
+</div>
+
+<script>
+var mats = [];
+var cxs = [];
+try { mats = JSON.parse(localStorage.getItem('dgf_mats') || '[]') || []; } catch(e) { mats = []; }
+try { cxs = JSON.parse(localStorage.getItem('dgf_cxs') || '[]') || []; } catch(e) { cxs = []; }
+
+function hojeISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function money(v){ return 'R$ ' + (Number(v)||0).toFixed(2).replace('.',','); }
+function num(id){ var el=document.getElementById(id); return el ? (parseFloat(el.value)||0) : 0; }
+function save(){ try{ localStorage.setItem('dgf_mats', JSON.stringify(mats)); localStorage.setItem('dgf_cxs', JSON.stringify(cxs)); }catch(e){} }
+
+function openTab(name){
+  var ids=['dashboard','materiais','caixa','relatorio'];
+  for(var i=0;i<ids.length;i++){
+    var id=ids[i];
+    var screen=document.getElementById('screen-'+id);
+    if(screen){ screen.style.display = (id===name ? 'block' : 'none'); screen.className = 'screen' + (id===name ? ' show' : ''); }
+  }
+  var btns=document.querySelectorAll('[data-tabbtn]');
+  for(var j=0;j<btns.length;j++){
+    if(btns[j].getAttribute('data-tabbtn')===name) btns[j].classList.add('active'); else btns[j].classList.remove('active');
+  }
+  window.scrollTo(0,0);
+  return false;
+}
+
+function atualizar(){
+  var hoje=hojeISO();
+  var hojeMats=mats.filter(function(m){ return m.data===hoje; }).slice().reverse();
+  var lista=document.getElementById('lista-hoje');
+  if(hojeMats.length===0){ lista.innerHTML='<p class="muted">Nenhuma compra hoje</p>'; }
+  else {
+    var html='';
+    for(var i=0;i<hojeMats.length;i++){
+      var m=hojeMats[i], kg=(m.peso>0?(m.valor/m.peso):0);
+      html += '<div class="item"><div><h4>'+escapeHtml(m.material)+'</h4><p>'+(Number(m.peso)||0)+' kg - '+escapeHtml(m.fornecedor||'-')+'</p><p style="font-size:11px">'+escapeHtml(m.pagamento||'Dinheiro')+'</p></div><div><div class="preco">'+money(m.valor)+'</div><div class="detalhe">'+money(kg)+'/kg</div></div></div>';
+    }
+    lista.innerHTML=html;
+  }
+  var total=hojeMats.reduce(function(s,m){ return s + Number(m.valor||0); }, 0);
+  document.getElementById('total-hoje').textContent=money(total);
+  document.getElementById('dash-compras-hoje').textContent=money(total);
+  document.getElementById('c-comp').value=(Number(total)||0).toFixed(2);
+  document.getElementById('dash-total-dias').textContent=String(cxs.length);
+  document.getElementById('dash-dias-ok').textContent=String(cxs.filter(function(c){ return Math.abs(Number(c.div)||0)<=50; }).length);
+  var ultima=cxs.length?Number(cxs[cxs.length-1].div)||0:0;
+  document.getElementById('dash-divergencia').textContent=money(ultima);
+
+  var resumo={};
+  mats.forEach(function(m){ if(!resumo[m.material]) resumo[m.material]={q:0,p:0,v:0}; resumo[m.material].q++; resumo[m.material].p += Number(m.peso||0); resumo[m.material].v += Number(m.valor||0); });
+  var tbody=document.getElementById('t-res');
+  var rows='';
+  for(var k in resumo){ rows += '<tr><td><strong>'+escapeHtml(k)+'</strong></td><td>'+resumo[k].q+'</td><td>'+resumo[k].p.toFixed(1)+'kg</td><td>'+money(resumo[k].v)+'</td></tr>'; }
+  tbody.innerHTML=rows || '<tr><td colspan="4" style="text-align:center;color:#999">Sem dados</td></tr>';
+
+  var hist=document.getElementById('h-cx');
+  if(cxs.length===0){ hist.innerHTML='<p class="muted">Sem fechamentos</p>'; }
+  else {
+    var h='';
+    var list=cxs.slice(-5).reverse();
+    for(var x=0;x<list.length;x++){
+      var c=list[x], ok=Math.abs(Number(c.div)||0)<=50;
+      h += '<div class="item" style="border-left-color:'+(ok?'#4CAF50':'#F44336')+'"><div><strong>'+escapeHtml(c.data)+'</strong> '+(ok?'✅':'⚠️')+'<br><small>Div: '+money(c.div)+'</small></div></div>';
+    }
+    hist.innerHTML=h;
+  }
+  calc();
+}
+
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; }); }
+
+function addRapido(){
+  var selected=document.getElementById('r-material').value;
+  var outro=document.getElementById('r-outro').value.trim();
+  var mat=(selected==='Outro'?outro:selected);
+  var peso=num('r-peso');
+  var valor=num('r-valor');
+  if(!mat || peso<=0 || valor<=0){ alert('Preencha todos os campos.'); return; }
+  mats.push({id:Date.now(),data:hojeISO(),material:mat,fornecedor:'-',peso:peso,valor:valor,pagamento:'Dinheiro'});
+  save();
+  document.getElementById('r-material').value=''; document.getElementById('r-outro').value=''; document.getElementById('r-peso').value=''; document.getElementById('r-valor').value='';
+  atualizar();
+  alert('Adicionado.');
+}
+
+function addCompleto(){
+  var selected=document.getElementById('m-material').value;
+  var outro=document.getElementById('m-outro').value.trim();
+  var mat=(selected==='Outro'?outro:selected);
+  var novo={ id:Date.now(), data:document.getElementById('m-data').value||hojeISO(), material:mat, fornecedor:document.getElementById('m-forn').value.trim()||'-', peso:num('m-peso'), valor:num('m-valor'), pagamento:document.getElementById('m-pag').value };
+  if(!novo.material || novo.peso<=0 || novo.valor<=0){ alert('Preencha material, peso e valor.'); return; }
+  mats.push(novo); save(); atualizar();
+  document.getElementById('m-outro').value=''; document.getElementById('m-forn').value=''; document.getElementById('m-peso').value=''; document.getElementById('m-valor').value='';
+  openTab('dashboard');
+  alert('Lançamento salvo.');
+}
+
+function calc(){
+  var i=num('c-i-din')+num('c-i-moe');
+  var e=num('c-e-ven')+num('c-e-out');
+  var s=num('c-s-chi')+num('c-s-and')+num('c-s-dio')+num('c-s-out');
+  var c=num('c-comp')+num('c-comp-pix');
+  var f=num('c-f-din')+num('c-f-moe');
+  var esp=i+e-s-c;
+  var div=f-esp;
+  document.getElementById('t-i').textContent=money(i);
+  document.getElementById('t-f').textContent=money(f);
+  document.getElementById('c-esp').textContent=money(esp);
+  document.getElementById('c-div').textContent=(div>=0?'+':'')+money(div);
+  var st=document.getElementById('c-status'), divEl=document.getElementById('c-div');
+  if(Math.abs(div)<=10){ st.className='alert ok'; st.textContent='✅ Caixa OK'; divEl.style.color='#2E7D32'; }
+  else if(Math.abs(div)<=50){ st.className='alert warn'; st.textContent='⚠️ Atenção'; divEl.style.color='#E65100'; }
+  else { st.className='alert error'; st.textContent='🔴 Divergência alta'; divEl.style.color='#C62828'; }
+  return div;
+}
+
+function salvarCx(){ var data=document.getElementById('c-data').value||hojeISO(); var div=calc(); cxs.push({id:Date.now(),data:data,div:div}); save(); atualizar(); alert('Fechamento salvo.'); }
+function exportar(){ var dados={mats:mats,cxs:cxs,data_exportacao:new Date().toISOString()}; var blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'}); var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='dgf_backup_'+hojeISO()+'.json'; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(url); a.remove();},1000); }
+function whatsapp(){ var hoje=hojeISO(); var hojeMats=mats.filter(function(m){return m.data===hoje;}); var total=hojeMats.reduce(function(s,m){return s+Number(m.valor||0);},0); var texto='*DGF '+hoje+'*\nMateriais: '+hojeMats.length+'\nTotal: '+money(total); window.location.href='https://wa.me/?text='+encodeURIComponent(texto); }
+function limpar(){ if(!confirm('Apagar todos os dados?')) return; if(!confirm('Tem certeza mesmo?')) return; mats=[]; cxs=[]; save(); atualizar(); alert('Dados apagados.'); }
+
+(function init(){
+  var hoje=hojeISO();
+  document.getElementById('m-data').value=hoje;
+  document.getElementById('c-data').value=hoje;
+  openTab('dashboard');
+  atualizar();
+  setInterval(save,30000);
+})();
+</script>
+</body>
+</html>
